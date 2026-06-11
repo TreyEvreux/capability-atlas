@@ -1,0 +1,43 @@
+{
+  "id": "ev-public-langgraph",
+  "project_ref": "PublicProofProject",
+  "source_type": "fixture_source_candidate",
+  "source_ref": "fixture://public-proof/langgraph",
+  "summary": "LangGraph human-in-the-loop persistence patterns for durable approval workflows.",
+  "captured_at": "2026-06-09T00:00:00Z",
+  "trust_tier": "source_candidate",
+  "source_candidate": {
+    "id": "public-langgraph",
+    "title": "LangGraph human-in-the-loop persistence",
+    "source_type": "web",
+    "source_ref": "https://docs.langchain.com/oss/python/langgraph/human-in-the-loop",
+    "recommended_reuse_tier": "reference_only",
+    "metadata": {
+      "license": "MIT",
+      "maturity": "active",
+      "maintenance": "active",
+      "description": "Durable graph workflows with human approval and pause/resume concepts."
+    },
+    "policy": {
+      "ok": true,
+      "risk_flags": []
+    },
+    "intelligence": {
+      "confidence": "medium",
+      "score": 75,
+      "strengths": [
+        "workflow",
+        "durable persistence",
+        "human approval",
+        "agent orchestration"
+      ]
+    },
+    "capability_area_refs": [
+      "caparea-public-agent-workflow"
+    ],
+    "missing_proof": [
+      "Compare the pattern against PublicProofProject governance before replacing current approval records.",
+      "Prove a restart-safe approval checkpoint with a local fixture."
+    ]
+  }
+}

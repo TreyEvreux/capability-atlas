@@ -1,0 +1,2 @@
+"""Master capability registry helpers."""
+

@@ -1,0 +1,1 @@
+"""Atlas typed schemas."""

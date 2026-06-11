@@ -1,0 +1,43 @@
+{
+  "id": "ev-public-phoenix",
+  "project_ref": "PublicProofProject",
+  "source_type": "fixture_source_candidate",
+  "source_ref": "fixture://public-proof/phoenix",
+  "summary": "Phoenix OpenTelemetry tracing and evaluation observability for agent runs.",
+  "captured_at": "2026-06-09T00:00:00Z",
+  "trust_tier": "source_candidate",
+  "source_candidate": {
+    "id": "public-phoenix",
+    "title": "Phoenix OpenTelemetry",
+    "source_type": "web",
+    "source_ref": "https://arize.com/docs/phoenix/",
+    "recommended_reuse_tier": "adapt_pattern",
+    "metadata": {
+      "license": "Apache-2.0",
+      "maturity": "active",
+      "maintenance": "active",
+      "description": "Tracing and evaluation observability for LLM and agent applications."
+    },
+    "policy": {
+      "ok": true,
+      "risk_flags": []
+    },
+    "intelligence": {
+      "confidence": "high",
+      "score": 88,
+      "strengths": [
+        "agent observability",
+        "tracing",
+        "evals",
+        "OpenTelemetry"
+      ]
+    },
+    "capability_area_refs": [
+      "caparea-public-agent-observability"
+    ],
+    "missing_proof": [
+      "Prototype trace export in PublicProofProject before adoption.",
+      "Confirm the exact dependency footprint and license notices for the selected integration surface."
+    ]
+  }
+}

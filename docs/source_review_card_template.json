@@ -1,0 +1,18 @@
+{
+  "source": "path-or-url",
+  "candidate_for": "capability-or-goal",
+  "reuse_tier": "full_copy | copy_edit | adapt_pattern | reference_only | reject",
+  "security_grade": "low | medium | high | unacceptable | unknown",
+  "license_grade": "compatible | conditional | incompatible | unknown | internal",
+  "fit_grade": "strong | partial | weak | unknown",
+  "coupling_grade": "standalone | moderate | tightly_coupled | unknown",
+  "copy_surface": {
+    "files": [],
+    "functions": []
+  },
+  "required_cleanup": [],
+  "decision": "copy | copy_then_edit | adapt_pattern | cite_only | reject | build_fresh",
+  "reason": "",
+  "reviewed_by": "",
+  "reviewed_at": "YYYY-MM-DD"
+}

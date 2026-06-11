@@ -1,0 +1,13 @@
+Capability Atlas
+Copyright 2026 Capability Atlas contributors
+
+This product is licensed under the Apache License, Version 2.0.
+
+As of the open-source v0.1 release plan, no external source files are
+pre-approved for direct copy into Capability Atlas. External systems may be used
+as dependency candidates, copy/edit candidates, reference patterns, or product
+comparisons only through the source review process documented in
+docs/SOURCING.md.
+
+Third-party dependency and source-use notices should be added here when a
+reviewed source or dependency creates a NOTICE obligation.

@@ -1,0 +1,1 @@
+"""Atlas inventory generation."""

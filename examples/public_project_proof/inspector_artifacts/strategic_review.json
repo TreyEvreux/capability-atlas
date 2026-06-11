@@ -1,0 +1,62 @@
+{
+  "risk_intersections": [
+    {
+      "title": "Agent observability gap blocks trustworthy review",
+      "category": "risk_intersection",
+      "severity": "high",
+      "evidence": [
+        "Agent runs currently emit ad hoc logs without trace correlation."
+      ],
+      "impact": "Reviewers cannot reliably compare runs, inspect tool handoffs, or measure improvements.",
+      "recommendation": "Add OpenTelemetry-compatible tracing and evaluation review before expanding agent workflows."
+    },
+    {
+      "title": "Prompt-injection security gate is missing",
+      "category": "risk_intersection",
+      "severity": "critical",
+      "evidence": [
+        "No adversarial prompt suite is attached to the release flow."
+      ],
+      "impact": "Tool-using agents could be exposed to malicious instructions without repeatable regression coverage.",
+      "recommendation": "Add gated prompt-injection and red-team tests before broader external-source intake."
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Human approval workflow lacks durable audit context",
+      "category": "blocker",
+      "severity": "medium",
+      "evidence": [
+        "Approval state is not persisted with enough detail to resume after restart."
+      ],
+      "impact": "Operators may lose why a decision was made or which source-review gate applied.",
+      "recommendation": "Create a small persisted approval record before adopting heavier workflow orchestration."
+    }
+  ],
+  "quick_wins": [
+    {
+      "title": "Use existing pytest surface for safety regression checks",
+      "category": "quick_win",
+      "severity": "medium",
+      "evidence": [
+        "pytest is already present in the fixture dependency inventory."
+      ],
+      "impact": "A small test harness can provide early prompt-injection coverage without a new runtime service.",
+      "recommendation": "Start with a minimal fixture-based red-team test before integrating a larger tool."
+    }
+  ],
+  "metrics_dashboard": {
+    "security_exposure": {
+      "critical": 1,
+      "high": 1,
+      "total": 3
+    },
+    "observability": {
+      "trace_correlation": "missing",
+      "evaluation_review": "partial"
+    },
+    "workflow": {
+      "approval_persistence": "missing"
+    }
+  }
+}

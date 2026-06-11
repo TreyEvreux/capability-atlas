@@ -1,0 +1,45 @@
+{
+  "id": "ev-public-promptfoo",
+  "project_ref": "PublicProofProject",
+  "source_type": "fixture_source_candidate",
+  "source_ref": "fixture://public-proof/promptfoo",
+  "summary": "Promptfoo red-team prompt-injection security tests for tool-using agents.",
+  "captured_at": "2026-06-09T00:00:00Z",
+  "trust_tier": "source_candidate",
+  "source_candidate": {
+    "id": "public-promptfoo",
+    "title": "Promptfoo red-team",
+    "source_type": "web",
+    "source_ref": "https://www.promptfoo.dev/docs/red-team/quickstart/",
+    "recommended_reuse_tier": "reference_only",
+    "metadata": {
+      "license": "MIT",
+      "maturity": "active",
+      "maintenance": "active",
+      "description": "Red-team and eval workflows for prompt-injection and model behavior testing."
+    },
+    "policy": {
+      "ok": true,
+      "risk_flags": [
+        "untrusted_web_content"
+      ]
+    },
+    "intelligence": {
+      "confidence": "medium",
+      "score": 72,
+      "strengths": [
+        "security",
+        "prompt injection",
+        "red-team",
+        "evals"
+      ]
+    },
+    "capability_area_refs": [
+      "caparea-public-agent-safety"
+    ],
+    "missing_proof": [
+      "Run a gated adversarial suite against PublicProofProject tool-call scenarios.",
+      "Review configuration safety before using any generated attacks in CI."
+    ]
+  }
+}

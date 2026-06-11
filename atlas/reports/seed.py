@@ -1,0 +1,708 @@
+﻿"""Seed data for Capability Atlas."""
+
+from __future__ import annotations
+
+from typing import Any, Dict, Iterable, List
+
+from atlas.capabilities.registry import build_capability_ranking, create_capability_area, save_capability_area, save_capability_ranking
+from atlas.reports.capability_registry import write_capability_ranking_markdown
+from atlas.schemas.core import Capability, Claim, DecisionPacket, Evidence, Opportunity, ProjectGoal
+from atlas.store.evidence_ledger import append_ledger_record
+from atlas.store.files import write_many, write_object
+
+
+def seed_sample_project_objects() -> dict:
+    evidence = [
+        Evidence(
+            id="ev-sample_project-tooling-adoption",
+            source_type="file",
+            source_ref=r"example-project://docs/tooling_adoption_review.md",
+            summary="ExampleProject source review adopted dependency-audit, secret-scanning, feed-ingest, vector-store, and scheduler tooling after review.",
+            trust_tier="operator_verified",
+        ),
+        Evidence(
+            id="ev-sample_project-research-loop",
+            source_type="file",
+            source_ref=r"example-project://docs/research_loop_design.md",
+            summary="ExampleProject research loop design defined bounded repo/source follow-up and fit briefs.",
+            trust_tier="operator_verified",
+        ),
+        Evidence(
+            id="ev-sample_project-routing-design",
+            source_type="file",
+            source_ref=r"example-project://docs/fit_brief_routing_design.md",
+            summary="ExampleProject fit brief routing turns research findings into decision-ready routes.",
+            trust_tier="operator_verified",
+        ),
+        Evidence(
+            id="ev-sample_project-orchestration-defer",
+            source_type="file",
+            source_ref=r"example-project://docs/orchestration_deferral_review.md",
+            summary="ExampleProject deferred orchestration tooling adoption until concrete durability, parallelism, or hard scope-enforcement triggers appear.",
+            trust_tier="operator_verified",
+        ),
+    ]
+    capabilities = [
+        Capability(
+            id="cap-trust-tiered-memory",
+            name="Trust-tiered append-only memory",
+            kind="internal",
+            category="memory",
+            summary="Append-only records with operator/system/unverified trust tiers and quarantine.",
+            source_ref="atlas/store/evidence_ledger.py",
+            status="active",
+            trust_tier="system_verified",
+            evidence_refs=["ev-sample_project-routing-design"],
+        ),
+        Capability(
+            id="cap-research-fit-briefs",
+            name="Research fit briefs",
+            kind="internal",
+            category="research",
+            summary="Decision-shaped research summaries with fit, improvement, evidence, risk, and recommended route.",
+            source_ref="atlas/research/fit_brief.py",
+            status="active",
+            trust_tier="system_verified",
+            evidence_refs=["ev-sample_project-routing-design"],
+        ),
+        Capability(
+            id="cap-persistent-research-worker",
+            name="Persistent research worker",
+            kind="planned",
+            category="research",
+            summary="Atlas worker that processes urgent/background/stale/idle research queues with budgets and audit.",
+            source_ref="Capability Atlas plan",
+            status="candidate",
+            trust_tier="unverified",
+            evidence_refs=["ev-sample_project-research-loop"],
+        ),
+        Capability(
+            id="cap-source-review",
+            name="Source review reuse grading",
+            kind="internal",
+            category="sourcing",
+            summary="Classifies candidate sources as full_copy, copy_edit, adapt_pattern, reference_only, or reject before implementation.",
+            source_ref="atlas/reports/source_review.py",
+            status="active",
+            trust_tier="system_verified",
+            evidence_refs=["ev-sample_project-tooling-adoption"],
+        ),
+        Capability(
+            id="cap-decision-packet",
+            name="Decision packet generation",
+            kind="internal",
+            category="planning",
+            summary="Produces bounded recommendation packets with options, evidence, risks, unknowns, and validation plans.",
+            source_ref="atlas/schemas/core.py",
+            status="active",
+            trust_tier="system_verified",
+            evidence_refs=["ev-sample_project-routing-design"],
+        ),
+        Capability(
+            id="cap-internal-inventory",
+            name="Internal repository inventory",
+            kind="internal",
+            category="inventory",
+            summary="Generates a mechanical inventory of Python modules, tests, skills, imports, and CLI surfaces for a target repo.",
+            source_ref="atlas/inventory/repo_inventory.py",
+            status="active",
+            trust_tier="system_verified",
+            evidence_refs=["ev-sample_project-research-loop"],
+        ),
+        Capability(
+            id="cap-opportunity-routing",
+            name="Opportunity routing",
+            kind="internal",
+            category="opportunity",
+            summary="Routes research fit briefs into memory, opportunities, source review, security review, plan review, or decision packets.",
+            source_ref="atlas/research/fit_brief.py",
+            status="active",
+            trust_tier="system_verified",
+            evidence_refs=["ev-sample_project-routing-design"],
+        ),
+    ]
+    goals = [
+        ProjectGoal(
+            id="goal-atlas-p0-proof",
+            project="Capability Atlas",
+            goal="Produce one real decision packet using verified source reviews and ExampleProject seed data.",
+            source_ref="docs/V1_COMPLETION_CONTRACT.md",
+            success_metric="An operator can use the packet to avoid underbuilding or overbuilding.",
+            needed_capabilities=["source-review", "decision-packet", "internal-inventory"],
+        ),
+        ProjectGoal(
+            id="goal-sample_project-growth-opportunity",
+            project="ExampleProject",
+            goal="Strengthen Growth and Opportunity through reusable research intelligence.",
+            source_ref="ExampleProject growth strategy plan",
+            success_metric="Research findings become decision-ready opportunities instead of raw intake.",
+            needed_capabilities=["research-fit-briefs", "opportunity-routing"],
+        ),
+    ]
+    claims = [
+        Claim(
+            id="claim-defer-temporal-p0",
+            subject_ref="cap-persistent-research-worker",
+            claim_type="fit",
+            statement="A file-backed worker is sufficient for Atlas P0/P1; Temporal should be deferred until durable multi-day workflows or parallel research branches are proven necessary.",
+            tier="system_verified",
+            confidence="medium",
+            evidence_refs=["ev-sample_project-orchestration-defer"],
+            method="Reuse/source-review reasoning from ExampleProject orchestration defer decision.",
+            validation_plan="Revisit if Atlas tasks require crash-proof resume, parallel branches, or multi-day checkpointing.",
+            freshness="current",
+        )
+    ]
+    opportunities = [
+        Opportunity(
+            id="opp-atlas-reuse-sample_project-fit-briefs",
+            title="Copy and edit ExampleProject fit briefs into Atlas decision packets",
+            project="Capability Atlas",
+            opportunity_type="copy_edit",
+            expected_benefit={
+                "type": "speed",
+                "forecast": "Could reduce P0 planning/report code by reusing proven decision-shape logic.",
+                "confidence": "medium",
+            },
+            recommended_next_action="copy_then_edit",
+            linked_goal_refs=["goal-atlas-p0-proof"],
+            linked_capability_refs=["cap-research-fit-briefs"],
+            evidence_refs=["ev-sample_project-routing-design"],
+        )
+    ]
+    decision_packets = [
+        DecisionPacket(
+            id="dp-defer-durable-workflow-engine-p0",
+            question="Should Atlas adopt a durable workflow engine for persistent research in P0?",
+            options=["build file-backed worker", "adopt Temporal now", "adopt another orchestration framework", "defer worker entirely"],
+            recommendation="Build a simple file-backed worker first and defer Temporal or other orchestration frameworks.",
+            confidence="medium",
+            next_action="Proceed with local-first P0; create a revisit trigger for durable multi-day or parallel research needs.",
+            key_evidence=["ev-sample_project-orchestration-defer"],
+            key_unknowns=["Actual Atlas research task duration is not measured yet.", "Persistent idle work volume is unknown."],
+            risks=["Underbuilding if research tasks quickly become multi-day.", "Overbuilding if a workflow engine is adopted before need is proven."],
+            expected_benefit="Avoids adding a second operational system before the Atlas proves its core loop.",
+            validation_plan="Track task duration, interruption frequency, and resume failures during P3/P4.",
+            source_review_refs=["sample_project-worker-scheduler", "sample_project-mcp-gateway"],
+            status="ready_for_review",
+        )
+    ]
+
+    paths = []
+    paths.extend(write_many("evidence", [item.to_dict() for item in evidence]))
+    paths.extend(write_many("capability", [item.to_dict() for item in capabilities]))
+    paths.extend(write_many("goal", [item.to_dict() for item in goals]))
+    paths.extend(write_many("claim", [item.to_dict() for item in claims]))
+    paths.extend(write_many("opportunity", [item.to_dict() for item in opportunities]))
+    paths.extend(write_many("decision_packet", [item.to_dict() for item in decision_packets]))
+    for item in evidence:
+        append_ledger_record(item.to_dict())
+    return {"written": [str(path) for path in paths]}
+
+
+def _source_candidate_evidence(
+    *,
+    evidence_id: str,
+    title: str,
+    source_type: str,
+    source_ref: str,
+    summary: str,
+    strengths: Iterable[str],
+    score: int,
+    license_status: str = "not_reviewed",
+    reuse_tier: str = "reference_only",
+    risk_flags: Iterable[str] = (),
+    missing_proof: Iterable[str] = (),
+    maturity: str = "unknown",
+    maintenance: str = "unknown",
+) -> Dict[str, Any]:
+    evidence = Evidence(
+        id=evidence_id,
+        source_type=source_type,
+        source_ref=source_ref,
+        summary=summary,
+        trust_tier="unverified",
+        risk_flags=list(risk_flags),
+        notes="Seeded baseline source candidate. Advisory only; no code download, install, inference, or execution authorized.",
+    ).to_dict()
+    evidence["source_candidate"] = {
+        "id": evidence_id.replace("ev-seed-", ""),
+        "title": title,
+        "source_type": source_type,
+        "source_ref": source_ref,
+        "recommended_reuse_tier": reuse_tier,
+        "metadata": {
+            "license": license_status,
+            "maturity": maturity,
+            "maintenance": maintenance,
+        },
+        "policy": {
+            "ok": True,
+            "risk_flags": list(risk_flags),
+            "download_performed": False,
+            "execution_performed": False,
+        },
+        "intelligence": {
+            "score": score,
+            "confidence": "seeded_baseline",
+            "strengths": list(strengths),
+        },
+        "missing_proof": list(missing_proof),
+    }
+    return evidence
+
+
+def _baseline_areas() -> List[Dict[str, Any]]:
+    return [
+        {
+            "area_id": "caparea-agent-observability",
+            "name": "Agent Observability",
+            "description": "Tracing, eval visibility, and reviewability for agent runs.",
+            "keywords": ["agent observability", "tracing", "evals", "OpenTelemetry", "telemetry", "agent runs"],
+            "freshness_days": 14,
+        },
+        {
+            "area_id": "caparea-agent-safety-testing",
+            "name": "Agent Safety Testing",
+            "description": "Prompt-injection, adversarial, red-team, and guardrail testing for AI agents.",
+            "keywords": ["prompt injection", "red team", "adversarial", "guardrails", "evals", "agent safety"],
+            "freshness_days": 14,
+        },
+        {
+            "area_id": "caparea-durable-workflow-orchestration",
+            "name": "Durable Workflow Orchestration",
+            "description": "Durable background workflows, retries, queues, and long-running process coordination.",
+            "keywords": ["durable workflow", "workflow orchestration", "long-running workflow", "process orchestration", "workflow engine"],
+            "required_terms": ["durable workflow", "workflow orchestration", "process orchestration", "scheduling"],
+            "excluded_terms": ["guardrail", "guardrails"],
+            "freshness_days": 30,
+        },
+        {
+            "area_id": "caparea-local-model-runtime",
+            "name": "Local Model Runtime",
+            "description": "Local/offline model serving, inference runtimes, and low-cost reasoning infrastructure.",
+            "keywords": ["local model", "offline inference", "model serving", "llm runtime", "GPU inference", "reasoning"],
+            "freshness_days": 21,
+        },
+        {
+            "area_id": "caparea-retrieval-vector-memory",
+            "name": "Retrieval And Vector Memory",
+            "description": "RAG, embeddings, vector search, and durable retrieval memory for agent/project intelligence.",
+            "keywords": ["retrieval", "RAG", "vector database", "vector store", "embeddings", "semantic search"],
+            "required_terms": ["retrieval", "RAG", "vector database", "vector store", "embeddings", "semantic search"],
+            "freshness_days": 21,
+        },
+        {
+            "area_id": "caparea-browser-automation",
+            "name": "Browser Automation",
+            "description": "Controlled browser automation, web interaction testing, scraping, and browser-agent execution.",
+            "keywords": ["browser automation", "web automation", "browser testing", "web scraping", "browser agent", "Playwright"],
+            "required_terms": ["browser automation", "web automation", "browser testing", "web scraping", "browser agent", "Playwright", "Selenium"],
+            "freshness_days": 21,
+        },
+        {
+            "area_id": "caparea-code-security-scanning",
+            "name": "Code Security Scanning",
+            "description": "Dependency vulnerability checks, secret scanning, static analysis, and local security review support.",
+            "keywords": ["dependency audit", "secret scanning", "static analysis", "SAST", "vulnerability scanning", "security scanner"],
+            "required_terms": ["dependency audit", "secret scanning", "static analysis", "SAST", "vulnerability scanning", "security scanner"],
+            "freshness_days": 14,
+        },
+        {
+            "area_id": "caparea-web-app-scaffolding",
+            "name": "Web App Scaffolding",
+            "description": "Frontend, backend, and full-stack application scaffolding for usable project prototypes.",
+            "keywords": ["web app framework", "frontend scaffold", "API framework", "full stack", "developer experience", "prototype"],
+            "required_terms": ["web app framework", "frontend scaffold", "API framework", "full stack", "prototype"],
+            "freshness_days": 30,
+        },
+    ]
+
+
+def _baseline_candidates() -> List[Dict[str, Any]]:
+    return [
+        _source_candidate_evidence(
+            evidence_id="ev-seed-arize-phoenix",
+            title="Arize Phoenix",
+            source_type="github",
+            source_ref="https://github.com/Arize-ai/phoenix",
+            summary="Phoenix is a candidate for open-source agent observability, tracing, and eval workflows.",
+            strengths=["agent observability", "tracing", "evals", "OpenTelemetry", "open-source evaluation"],
+            score=92,
+            license_status="Apache-2.0",
+            reuse_tier="adapt_pattern",
+            missing_proof=["Prototype trace export against target agent runs.", "Review current license/security posture before adoption."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-openai-agents-tracing",
+            title="OpenAI Agents SDK Tracing",
+            source_type="web",
+            source_ref="https://openai.github.io/openai-agents-python/tracing/",
+            summary="OpenAI Agents SDK tracing is a candidate for projects already using OpenAI agent primitives.",
+            strengths=["agent observability", "tracing", "fast prototype", "agent runs"],
+            score=78,
+            license_status="not_reviewed",
+            reuse_tier="adapt_pattern",
+            missing_proof=["Confirm the target project uses or should use the OpenAI Agents SDK path."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-langsmith",
+            title="LangSmith",
+            source_type="web",
+            source_ref="https://docs.smith.langchain.com/",
+            summary="LangSmith is a candidate tracing/eval platform when LangChain/LangGraph and SaaS constraints fit.",
+            strengths=["tracing", "evals", "agent observability"],
+            score=70,
+            license_status="not_reviewed",
+            reuse_tier="reference_only",
+            risk_flags=["paid_saas_dependency"],
+            missing_proof=["Review pricing, data-retention, and project dependency constraints."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-promptfoo",
+            title="Promptfoo",
+            source_type="github",
+            source_ref="https://github.com/promptfoo/promptfoo",
+            summary="Promptfoo is a candidate for prompt and agent eval testing, including adversarial cases.",
+            strengths=["prompt injection", "red team", "adversarial", "evals", "agent safety"],
+            score=86,
+            license_status="MIT",
+            reuse_tier="adapt_pattern",
+            missing_proof=["Run a small eval suite against target prompts/tools before recommending adoption."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-microsoft-pyrit",
+            title="Microsoft PyRIT",
+            source_type="github",
+            source_ref="https://github.com/microsoft/PyRIT",
+            summary="PyRIT is a candidate for red-team and adversarial testing of generative AI systems.",
+            strengths=["red team", "adversarial", "prompt injection", "agent safety"],
+            score=82,
+            license_status="MIT",
+            reuse_tier="adapt_pattern",
+            missing_proof=["Review fit for target agent/tool-call surface and current dependency footprint."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-garak",
+            title="Garak",
+            source_type="github",
+            source_ref="https://github.com/NVIDIA/garak",
+            summary="Garak is a candidate scanner for LLM vulnerability and behavior testing.",
+            strengths=["red team", "adversarial", "prompt injection", "agent safety"],
+            score=74,
+            license_status="Apache-2.0",
+            reuse_tier="reference_only",
+            missing_proof=["Check current scanner coverage against target project threats."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-temporal",
+            title="Temporal",
+            source_type="github",
+            source_ref="https://github.com/temporalio/temporal",
+            summary="Temporal is a candidate for durable workflows, retries, and long-running orchestration.",
+            strengths=["durable workflow", "workflow orchestration", "queue", "retry", "background worker"],
+            score=88,
+            license_status="MIT",
+            reuse_tier="reference_only",
+            missing_proof=["Only adopt after durable multi-day workflows or crash-proof resume needs are proven."],
+            maturity="mature",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-prefect",
+            title="Prefect",
+            source_type="github",
+            source_ref="https://github.com/PrefectHQ/prefect",
+            summary="Prefect is a candidate for workflow orchestration and scheduled data/process flows.",
+            strengths=["workflow orchestration", "scheduling", "background worker", "retry"],
+            score=72,
+            license_status="Apache-2.0",
+            reuse_tier="reference_only",
+            missing_proof=["Compare operational burden against a file-backed worker before adoption."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-apscheduler",
+            title="APScheduler",
+            source_type="github",
+            source_ref="https://github.com/agronholm/apscheduler",
+            summary="APScheduler is a candidate for lightweight local scheduling and periodic background jobs.",
+            strengths=["scheduling", "background worker", "local/offline investigation"],
+            score=58,
+            license_status="MIT",
+            reuse_tier="reference_only",
+            missing_proof=["Confirm simple scheduling is enough before choosing over heavier orchestration."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-ollama",
+            title="Ollama",
+            source_type="github",
+            source_ref="https://github.com/ollama/ollama",
+            summary="Ollama is a candidate for local model serving and low-cost/offline experimentation.",
+            strengths=["local model", "offline inference", "model serving", "llm runtime", "reasoning"],
+            score=86,
+            license_status="MIT",
+            reuse_tier="adapt_pattern",
+            missing_proof=["Benchmark local model quality, latency, and hardware fit for target tasks."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-llama-cpp",
+            title="llama.cpp",
+            source_type="github",
+            source_ref="https://github.com/ggerganov/llama.cpp",
+            summary="llama.cpp is a candidate low-level local inference runtime for quantized models.",
+            strengths=["local model", "offline inference", "llm runtime", "GPU inference"],
+            score=82,
+            license_status="MIT",
+            reuse_tier="reference_only",
+            missing_proof=["Validate model support, bindings, and operational complexity for the target project."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-vllm",
+            title="vLLM",
+            source_type="github",
+            source_ref="https://github.com/vllm-project/vllm",
+            summary="vLLM is a candidate high-throughput model serving runtime when GPU serving scale matters.",
+            strengths=["model serving", "GPU inference", "llm runtime", "local model"],
+            score=78,
+            license_status="Apache-2.0",
+            reuse_tier="reference_only",
+            missing_proof=["Confirm GPU/server requirements and whether scale needs justify adoption."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-chroma",
+            title="Chroma",
+            source_type="github",
+            source_ref="https://github.com/chroma-core/chroma",
+            summary="Chroma is a candidate local-first vector store for RAG, embeddings, and semantic search.",
+            strengths=["retrieval", "RAG", "vector database", "vector store", "embeddings", "semantic search"],
+            score=84,
+            license_status="Apache-2.0",
+            reuse_tier="adapt_pattern",
+            missing_proof=["Prototype index/query behavior against target project evidence before adoption."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-qdrant",
+            title="Qdrant",
+            source_type="github",
+            source_ref="https://github.com/qdrant/qdrant",
+            summary="Qdrant is a candidate vector database for scalable semantic search and retrieval systems.",
+            strengths=["retrieval", "RAG", "vector database", "semantic search", "embeddings"],
+            score=86,
+            license_status="Apache-2.0",
+            reuse_tier="reference_only",
+            missing_proof=["Compare operational burden, local deployment, and scaling needs against simpler vector stores."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-llamaindex",
+            title="LlamaIndex",
+            source_type="github",
+            source_ref="https://github.com/run-llama/llama_index",
+            summary="LlamaIndex is a candidate data/retrieval framework for connecting documents, retrieval, and LLM workflows.",
+            strengths=["retrieval", "RAG", "embeddings", "semantic search", "developer experience"],
+            score=80,
+            license_status="MIT",
+            reuse_tier="adapt_pattern",
+            missing_proof=["Confirm whether framework abstractions help or add avoidable dependency weight for the target project."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-playwright",
+            title="Playwright",
+            source_type="github",
+            source_ref="https://github.com/microsoft/playwright",
+            summary="Playwright is a candidate for controlled browser automation, browser testing, web scraping, and agent tools.",
+            strengths=["browser automation", "web automation", "browser testing", "web scraping", "Playwright"],
+            score=90,
+            license_status="Apache-2.0",
+            reuse_tier="adapt_pattern",
+            missing_proof=["Validate target browser tasks, auth/session needs, and sandbox boundaries before adoption."],
+            maturity="mature",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-browser-use",
+            title="browser-use",
+            source_type="github",
+            source_ref="https://github.com/browser-use/browser-use",
+            summary="browser-use is a candidate for AI browser agents that expose websites as structured interactive tasks.",
+            strengths=["browser automation", "web automation", "browser agent", "web scraping", "fast prototype"],
+            score=78,
+            license_status="MIT",
+            reuse_tier="adapt_pattern",
+            risk_flags=["telemetry_and_remote_profile_features_need_review"],
+            missing_proof=["Review telemetry/profile behavior, model costs, and prompt-injection exposure before adoption."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-selenium",
+            title="Selenium",
+            source_type="github",
+            source_ref="https://github.com/SeleniumHQ/selenium",
+            summary="Selenium is a candidate mature browser automation framework when broad language/browser support matters.",
+            strengths=["browser automation", "web automation", "browser testing", "Selenium"],
+            score=70,
+            license_status="Apache-2.0",
+            reuse_tier="reference_only",
+            missing_proof=["Compare against Playwright for target ergonomics, speed, and debugging requirements."],
+            maturity="mature",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-gitleaks",
+            title="Gitleaks",
+            source_type="github",
+            source_ref="https://github.com/gitleaks/gitleaks",
+            summary="Gitleaks is a candidate secret scanning tool for repositories, local checks, and CI guardrails.",
+            strengths=["secret scanning", "security scanner", "vulnerability scanning"],
+            score=84,
+            license_status="MIT",
+            reuse_tier="copy_edit",
+            missing_proof=["Run against a known-safe fixture repo and define ignore/allowlist policy before broad use."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-pip-audit",
+            title="pip-audit",
+            source_type="github",
+            source_ref="https://github.com/pypa/pip-audit",
+            summary="pip-audit is a candidate dependency audit tool for Python package vulnerability scanning.",
+            strengths=["dependency audit", "vulnerability scanning", "security scanner", "Python"],
+            score=82,
+            license_status="Apache-2.0",
+            reuse_tier="copy_edit",
+            missing_proof=["Validate output format and false-positive handling against target Python projects."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-semgrep",
+            title="Semgrep",
+            source_type="github",
+            source_ref="https://github.com/semgrep/semgrep",
+            summary="Semgrep is a candidate static analysis/SAST scanner for source-code pattern and security checks.",
+            strengths=["static analysis", "SAST", "security scanner", "vulnerability scanning"],
+            score=76,
+            license_status="LGPL-2.1 with rules-license caveats",
+            reuse_tier="reference_only",
+            risk_flags=["rules_license_and_platform_terms_need_review"],
+            missing_proof=["Review CLI/rules licensing and target use context before adoption or redistribution."],
+            maturity="active ecosystem",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-nextjs",
+            title="Next.js",
+            source_type="github",
+            source_ref="https://github.com/vercel/next.js",
+            summary="Next.js is a candidate full-stack React framework for production web apps and fast prototypes.",
+            strengths=["web app framework", "frontend scaffold", "full stack", "prototype", "developer experience"],
+            score=86,
+            license_status="MIT",
+            reuse_tier="adapt_pattern",
+            missing_proof=["Confirm routing, deployment, and backend requirements fit before choosing over lighter scaffolds."],
+            maturity="mature",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-vite",
+            title="Vite",
+            source_type="github",
+            source_ref="https://github.com/vitejs/vite",
+            summary="Vite is a candidate frontend scaffold and build tool for fast web app prototypes.",
+            strengths=["frontend scaffold", "web app framework", "prototype", "developer experience"],
+            score=78,
+            license_status="MIT",
+            reuse_tier="adapt_pattern",
+            missing_proof=["Confirm backend/API needs and target framework choice before using as the primary scaffold."],
+            maturity="mature",
+            maintenance="needs_current_review",
+        ),
+        _source_candidate_evidence(
+            evidence_id="ev-seed-fastapi",
+            title="FastAPI",
+            source_type="github",
+            source_ref="https://github.com/fastapi/fastapi",
+            summary="FastAPI is a candidate Python API framework for backend services, tool APIs, and prototypes.",
+            strengths=["API framework", "web app framework", "prototype", "developer experience"],
+            score=76,
+            license_status="MIT",
+            reuse_tier="adapt_pattern",
+            missing_proof=["Validate async/runtime requirements, auth, and deployment needs before adoption."],
+            maturity="mature",
+            maintenance="needs_current_review",
+        ),
+    ]
+
+
+def seed_capability_registry_baseline(*, markdown: bool = False) -> Dict[str, Any]:
+    """Seed a small advisory V3 capability registry baseline."""
+    areas = [
+        create_capability_area(
+            area_id=item["area_id"],
+            name=item["name"],
+            description=item["description"],
+            keywords=item["keywords"],
+            freshness_days=item["freshness_days"],
+            required_terms=item.get("required_terms", []),
+            excluded_terms=item.get("excluded_terms", []),
+        )
+        for item in _baseline_areas()
+    ]
+    candidates = _baseline_candidates()
+
+    written = []
+    for candidate in candidates:
+        path = write_object("evidence", str(candidate["id"]), candidate)
+        append_ledger_record(candidate)
+        written.append(str(path))
+
+    saved_areas = [save_capability_area(area) for area in areas]
+    rankings = []
+    markdown_paths = []
+    for area in areas:
+        ranking, profiles = build_capability_ranking(area, max_candidates=3)
+        saved = save_capability_ranking(ranking, profiles)
+        rankings.append(saved)
+        if markdown:
+            markdown_paths.append(write_capability_ranking_markdown(saved["ranking"]))
+
+    return {
+        "saved": True,
+        "evidence_count": len(candidates),
+        "area_count": len(saved_areas),
+        "ranking_count": len(rankings),
+        "evidence_paths": written,
+        "area_ids": [item["id"] for item in saved_areas],
+        "ranking_ids": [item["id"] for item in rankings],
+        "markdown_paths": markdown_paths,
+        "note": "Baseline candidates are advisory source candidates. They require current review before adoption.",
+    }

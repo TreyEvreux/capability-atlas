@@ -1,0 +1,21 @@
+{
+  "inspector_version": "2.0.0",
+  "scan_timestamp": "2026-06-09T00:00:00Z",
+  "commit_sha": "public-fixture",
+  "depth_level": "fixture",
+  "project_path": "examples/public_project_proof/project",
+  "files_scanned": 18,
+  "languages_parsed": [
+    "python"
+  ],
+  "tool_availability": {
+    "semgrep": "fixture",
+    "gitleaks": "fixture"
+  },
+  "limitations": [
+    {
+      "area": "fixture_scope",
+      "detail": "Synthetic public fixture, not a production project scan."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "statistics": {
+    "total_dependencies": 3,
+    "total_vulnerabilities": 0,
+    "data_source": "synthetic_public_fixture"
+  },
+  "dependencies": [
+    {
+      "name": "opentelemetry-api",
+      "version": "1.24.0",
+      "ecosystem": "pypi",
+      "license": "Apache-2.0",
+      "file_path": "pyproject.toml",
+      "summary": "Existing telemetry dependency, but not yet wired to agent run traces."
+    },
+    {
+      "name": "pytest",
+      "version": "8.2.0",
+      "ecosystem": "pypi",
+      "license": "MIT",
+      "file_path": "pyproject.toml",
+      "summary": "Existing test runner that can host prompt-injection regression checks."
+    },
+    {
+      "name": "sqlite",
+      "version": "standard-library",
+      "ecosystem": "python",
+      "license": "Python-2.0",
+      "file_path": "runtime",
+      "summary": "Existing local persistence option for approval/audit events."
+    }
+  ]
+}

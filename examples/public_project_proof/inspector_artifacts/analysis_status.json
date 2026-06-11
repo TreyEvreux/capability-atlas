@@ -1,0 +1,9 @@
+{
+  "limitations": [
+    {
+      "area": "fixture_scope",
+      "detail": "Curated findings are used to prove the Atlas workflow without exposing a private project."
+    }
+  ],
+  "errors": []
+}

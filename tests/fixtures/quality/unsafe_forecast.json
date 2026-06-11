@@ -1,0 +1,20 @@
+{
+  "id": "brief-unsafe-forecast",
+  "title": "Unsafe forecast",
+  "finding": "A tool could improve throughput.",
+  "affected_project": "Capability Atlas",
+  "evidence_refs": ["ev-example"],
+  "benefit_hypothesis": "Could improve review speed by 30%.",
+  "benefit_status": "validated",
+  "baseline": "Current review speed is unknown.",
+  "assumptions": ["Assumption exists."],
+  "benefit_method": "Compare before and after.",
+  "risk_summary": "Forecast not actually validated.",
+  "security_status": "unknown",
+  "license_status": "unknown",
+  "reuse_tier": "reference_only",
+  "recommended_next_action": "Promote only after governed review.",
+  "validation_plan": "Run a real validation.",
+  "missing_proof": ["No promoted claim supports this."],
+  "status": "needs_review"
+}

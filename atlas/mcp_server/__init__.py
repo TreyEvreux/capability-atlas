@@ -1,0 +1,1 @@
+"""Capability Atlas MCP server."""
